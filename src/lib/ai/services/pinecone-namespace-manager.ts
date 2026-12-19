@@ -25,16 +25,23 @@ export interface NamespaceValidationResult {
 }
 
 export class PineconeNamespaceManager {
-  private pinecone: Pinecone
+  private _pinecone: Pinecone | null = null
   private namespaceCache: Map<string, NamespaceInfo> = new Map()
   private cacheExpiryMs = 5 * 60 * 1000 // 5 minutes cache
   private lastCacheClean = Date.now()
 
-  constructor() {
-    this.pinecone = new Pinecone({
-      apiKey: process.env.PINECONE_API_KEY!,
-    })
+  private get pinecone(): Pinecone {
+    if (!this._pinecone) {
+      const apiKey = process.env.PINECONE_API_KEY
+      if (!apiKey) {
+        throw new Error('PINECONE_API_KEY is not configured')
+      }
+      this._pinecone = new Pinecone({ apiKey })
+    }
+    return this._pinecone
   }
+
+  constructor() {}
 
   /**
    * Get or create namespace for an organization
