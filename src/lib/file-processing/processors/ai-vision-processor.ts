@@ -16,13 +16,20 @@ export class AIVisionProcessor implements IFileProcessor {
     'image/tiff',
   ];
 
-  private openai: OpenAI;
+  private _openai: OpenAI | null = null;
 
-  constructor() {
-    this.openai = new OpenAI({
-      apiKey: process.env.OPENAI_API_KEY,
-    });
+  private get openai(): OpenAI {
+    if (!this._openai) {
+      const apiKey = process.env.OPENAI_API_KEY;
+      if (!apiKey) {
+        throw new Error('OPENAI_API_KEY is not configured');
+      }
+      this._openai = new OpenAI({ apiKey });
+    }
+    return this._openai;
   }
+
+  constructor() {}
 
   canProcess(mimeType: string): boolean {
     return this.supportedTypes.includes(mimeType);
